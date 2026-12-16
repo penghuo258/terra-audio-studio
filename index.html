@@ -1,19 +1,19 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091728"><title>泰拉终端 · 音频工作站</title><link rel="stylesheet" href="terra.css"><link rel="stylesheet" href="studio.css"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091728"><title>泰拉音乐终端 Terra Studio | 免费 AI 分轨、扒谱与在线混音</title><meta name="description" content="在手机浏览器本地分离人声、鼓和贝斯，识别 MIDI 音符，使用多轨混音、七段均衡和响度分析。无需注册。"><meta property="og:title" content="Terra Studio · 泰拉音乐终端"><meta property="og:description" content="AI 分轨、音符编辑、触屏混音，音乐留在本机。"><meta property="og:image" content="https://penghuo258.github.io/terra-audio-studio/0.png"><link rel="stylesheet" href="terra.css"><link rel="stylesheet" href="studio.css"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="hub.css"></head>
 <body><div id="studio">
 <header><div class="brand"><div id="crest"><svg viewBox="0 0 48 48" fill="none" stroke="#e0f5ff" stroke-width="2"><path d="M24 3 43 24 24 45 5 24Z M24 12 36 24 24 36 12 24Z"/><circle cx="24" cy="24" r="5"/><path d="M24 3v9m0 24v9M5 24h7m24 0h7"/></svg></div><div><b>泰拉终端</b><small>TERMINAL EARTH &nbsp; / &nbsp; AUDIO</small></div></div>
 <nav><button id="file">工程 ▾</button><button id="importer">＋ 导入音频</button><button class="primary" id="bounce">导出 ↗</button></nav></header>
-<section id="title"><small id="projectId">01　/　DEMO SESSION</small><h1 id="titleName">潮汐信号</h1><button id="scene" title="切换背景">◇　切换场景</button></section>
-<div id="console">
+<section id="title"><small id="projectId">01　/　DEMO SESSION</small><h1 id="titleName">潮汐信号</h1><button id="scene" title="设置">◇　设置</button></section>
+<div id="dock"><button data-h="home">首页</button><button data-h="map">创作地图</button><button data-h="tasks">任务</button><button data-h="clock" id="watch">番茄钟</button><button data-h="share">分享</button></div><div id="console">
 <div id="bar"><button id="home" title="回到开头">┃◀</button><button id="play" aria-label="播放">▶</button><button id="loop" title="循环播放">⟳</button><div class="timer"><strong id="clock">00:00.0</strong> <span id="total"></span></div>
 <div class="spacer"></div><button id="undo" title="撤销">↶</button><button id="redo" title="重做">↷</button><button id="notes">音符 / AI 扒谱</button></div>
 <main><article><div id="tools"><button id="separate">分轨</button><button id="record"><span style="color:#ff907e">●</span> 录音</button><button id="automate">音量曲线</button><button id="region">区间循环</button><button id="masterFx">母带</button></div><div class="tabs"><button class="active" id="mix">混音台</button><button id="bankBtn">推子</button><button id="edit">剪辑</button><button id="equalize">均衡</button><button id="balance">自动混音</button><span class="spacer"></span><span id="trackCount"></span><button id="minus">−</button><button id="plus">＋</button></div>
 <div id="bank" hidden></div><div id="timeline"><div id="lanes"></div></div>
 <div id="bus"><b>主输出</b><div class="meter stereo"><i id="peak"></i><i id="right"></i></div><input type="range" id="master" min="0" max="1.4" step=".01" aria-label="主输出音量"><span id="db"></span><button id="comp">压缩</button></div></article>
 <aside id="strip"></aside></main>
-</div><footer><span id="state">◇　本地工作站</span><span>TERMINAL EARTH　 //　 MIX ENGINE　03</span></footer>
+</div><footer><a href="https://penghuo258.github.io/terra-audio-studio/start.html" target="_blank" rel="noopener">使用指南 ↗</a><span id="state">◇　本地工作站</span><span>TERMINAL EARTH　 //　 MIX ENGINE　04</span></footer>
 <input hidden id="audioInput" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" multiple><input hidden id="projectInput" type="file" accept=".terra">
 <dialog id="modal"></dialog><div class="news-matrix"><div class="news-card"><div class="news-accent"></div><div class="news-card-inner"><span class="news-tag">SYSTEM NEWS</span><div class="news-headline"></div><div class="news-body"></div></div><div class="news-meta"><span class="nm-src">TERMINAL EARTH</span><span class="nm-time">点击关闭　×</span></div></div></div>
-</div><script src="audio.js"></script><script src="notes.js"></script><script src="storage.js"></script><script src="record.js"></script><script src="separate.js"></script><script src="analysis.js"></script><script src="mixlab.js"></script><script src="stretch.js"></script><script src="app.js"></script></body></html>
+</div><script src="audio.js"></script><script src="notes.js"></script><script src="storage.js"></script><script src="record.js"></script><script src="separate.js"></script><script src="analysis.js"></script><script src="mixlab.js"></script><script src="stretch.js"></script><script src="app.js"></script><script src="hub.js"></script></body></html>
 
 
 

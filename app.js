@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id),E=window.engine,sel=()=>E.tracks[ix],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),pad=x=>String(x).padStart(2,'0'),time=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))+'.'+Math.floor(x*10%10),gain=v=>v?(20*Math.log10(v)).toFixed(1)+' dB':'−∞ dB'
-let region=null;let ix=0,name='潮汐信号',demo=true,zoom=1,edit=false,scene=2,loop=false,was=false,past=[],future=[],timer,saveTimer,dirty=0
+let region=null;let ix=0,name='潮汐信号',demo=true,zoom=1,edit=false,scene=0,loop=false,was=false,past=[],future=[],timer,saveTimer,dirty=0
 function tip(a,b=''){let c=document.querySelector('.news-card');c.querySelector('.news-headline').textContent=a;c.querySelector('.news-body').textContent=b;c.classList.add('visible');c.onclick=()=>c.classList.remove('visible');clearTimeout(timer);timer=setTimeout(c.onclick,3400)}
 function snap(){return {name,master:E.master,compressor:E.compressor,limiter:E.limiter,threshold:E.threshold,tracks:E.tracks.map(t=>({...t})),ix,demo}}
 function remember(){past.push(snap());if(past.length>16)past.shift();future=[]}
@@ -93,7 +93,7 @@ $('loop').onclick=()=>{region=null;$('region').classList.remove('on');loop=!loop
 $('comp').onclick=()=>{remember();E.compressor=!E.compressor;E.update();render();changed()}
 $('mix').onclick=()=>{bank=false;edit=false;render()};$('edit').onclick=()=>{bank=false;edit=true;render();if(innerWidth<=760)$('strip').scrollIntoView({block:'nearest'})}
 $('plus').onclick=()=>{zoom=Math.min(8,zoom*2);render()};$('minus').onclick=()=>{zoom=Math.max(1,zoom/2);render()}
-$('scene').onclick=()=>{scene=(scene+1)%4;$('studio').style.setProperty('--img','url('+scene+'.png)');render()}
+
 $('notes').onclick=()=>{was=false;E.pause();window.openNotes(sel()||null)}
 window.addEventListener('scorechange',changed);window.commitNotes=(buffer,title,score)=>{let at=sel()?.start||0;remember();Object.assign(E.add(buffer,title),{start:at,score});ix=E.tracks.length-1;edit=false;update();tip('已写入新音轨',title)}
 $('importer').onclick=()=>$('audioInput').click()
