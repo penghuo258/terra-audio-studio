@@ -1,0 +1,9 @@
+*.terra
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.mid
+*.zip
+.env*
+node_modules/
