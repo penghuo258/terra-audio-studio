@@ -102,9 +102,34 @@ for(let f of files){try{tip('正在解码',f.name);let b=await E.decode(f);if(!n
 if(n){ix=E.tracks.length-n;update()}tip('已导入 '+n+' 条音轨',fail?fail+' 个文件解码失败':'M 静音 · S 独奏 · 点击波形定位')}
 const modal=$('modal')
 function menu(title,body,opts){modal.innerHTML='<h2>'+title+'</h2>'+body;for(let [text,fn] of Object.entries({...opts,'返回工作台':()=>{}})){let b=document.createElement('button');b.textContent=text;modal.append(b);b.onclick=async()=>{modal.close();try{await fn()}catch(e){tip('操作失败',e.message)}}}modal.showModal()}
+async function library(){
+const items=await storeMix.listVersions()
+const total=items.reduce((n,x)=>n+x.size,0)
+menu('本机工程库','<small>LOCAL ARCHIVE　/　'+items.length+' 个版本 · '+(total/1048576).toFixed(1)+' MB</small><p>版本仅保存在当前浏览器，清理站点数据会丢失。请另存重要工程到文件。</p><label>版本名称<input id="saveTitle" maxlength="60" value="'+esc(name)+'"></label><button id="archiveSave" class="primary">保存当前版本</button><div id="versions"></div>',{})
+const container=$('versions')
+function error(err){let status=$('libraryError');status.textContent='操作失败 · '+(err.name==='QuotaExceededError'?'本机可用空间不足，请下载工程备份。':err.message)}
+container.innerHTML='<p id="libraryError" role="status"></p>'
+$('archiveSave').onclick=async()=>{
+let title=$('saveTitle').value.trim()||name
+$('archiveSave').disabled=true
+try{await storeMix.archive({...snap(),name:title});if(modal.open&&container.isConnected)await library()}catch(e){if(container.isConnected){error(e);$('archiveSave').disabled=false}}}
+for(const item of items){
+const row=document.createElement('div');row.className='version'
+row.innerHTML='<b>'+esc(item.name)+'</b><p>'+new Date(item.date).toLocaleString()+' · '+item.count+' 轨 · '+(item.size/1048576).toFixed(1)+' MB</p><div class="flex"><button>打开</button><button>下载</button><button>删除</button></div>'
+container.append(row)
+let [open,download,remove]=row.querySelectorAll('button')
+open.onclick=async()=>{open.disabled=true
+try{const s=await storeMix.import(await storeMix.getVersion(item.id));if(!modal.open||!container.isConnected)return
+menu('打开版本','<p>将用「'+esc(item.name)+'」替换工作区。已保存的版本不受影响。</p>',{'保存当前版本并打开':async()=>{await storeMix.archive(snap());restore()},'直接打开':restore,'返回工程库':library})
+function restore(){remember();reset();apply(s);changed();tip('已打开本机版本',item.name)}
+}catch(e){error(e)}finally{open.disabled=false}}
+download.onclick=async()=>{try{let file=await storeMix.getVersion(item.id),a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=item.name+'.terra';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){error(e)}}
+remove.onclick=()=>menu('删除本机版本','<p>仅删除「'+esc(item.name)+'」于 '+new Date(item.date).toLocaleString()+' 保存的版本。删除后无法撤销。</p>',{'保留并返回':library,'确认删除':async()=>{await storeMix.deleteVersion(item.id);await library()}})
+}}
+
 function replace(fn){menu('替换当前工作区','<p>自动保存只保留当前工程。请先导出需要保留的工程。</p>',{'确认替换':()=>{remember();fn();render();changed()}})}
 $('file').onclick=async()=>{let usage=await storeMix.usage().catch(()=>0)
-menu('工程管理','<input id="rename" maxlength="60" value="'+esc(name)+'"><p>本机自动保存约 '+(usage/1048576).toFixed(1)+' MB · 最多撤销 16 步</p>',{'确认改名':()=>{remember();name=$('rename').value.trim()||name;render();changed()},'下载工程备份 · .terra':()=>storeMix.export(snap()),'打开工程文件':()=>$('projectInput').click(),'新建空白工程':()=>replace(reset),'载入四轨示例':()=>replace(example),'使用指南':()=>menu('快速操作','<p>导入一首歌或同时选择多个分轨。首次导入会替换未编辑的四轨示例，可撤销。点击轨名切换通道，点击波形定位。M 静音，S 独奏。左右滑动推子调音，旁通可对比效果。</p><p>剪辑面板可切分、调整位置、设置淡入淡出。AI 扒谱建议先用单乐器。写入混音会生成新音轨并保留音符，也可以导出 MIDI。</p>',{})})}
+menu('工程管理','<input id="rename" maxlength="60" value="'+esc(name)+'"><p>本机自动保存约 '+(usage/1048576).toFixed(1)+' MB · 最多撤销 16 步</p>',{'本机工程库 · 保存与恢复':library,'确认改名':()=>{remember();name=$('rename').value.trim()||name;render();changed()},'下载工程备份 · .terra':()=>storeMix.export(snap()),'打开工程文件':()=>$('projectInput').click(),'新建空白工程':()=>replace(reset),'载入四轨示例':()=>replace(example),'使用指南':()=>menu('快速操作','<p>导入一首歌或同时选择多个分轨。首次导入会替换未编辑的四轨示例，可撤销。点击轨名切换通道，点击波形定位。M 静音，S 独奏。左右滑动推子调音，旁通可对比效果。</p><p>剪辑面板可切分、调整位置、设置淡入淡出。AI 扒谱建议先用单乐器。写入混音会生成新音轨并保留音符，也可以导出 MIDI。</p>',{})})}
 $('projectInput').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let s=await storeMix.import(f);replace(()=>{reset();apply(s)})}catch{tip('无法读取工程','请检查文件是否完整')}}
 async function packStems(){
 const tracks=E.tracks.filter(t=>!t.mute&&(!E.tracks.some(c=>c.solo)||t.solo))

@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"test":"node complete.cjs && node shift.cjs && node archive.cjs"},"devDependencies":{"playwright-core":"1.66.0"}}

@@ -134,13 +134,33 @@
       return snap;
     },
     usage:()=>run('readonly',(_,m)=>m?m.media.reduce((n,item)=>n+bytes(item),utf.encode(JSON.stringify(m)).length):0),
-    clear:()=>run('readwrite',s=>{s.clear();}),
-    async export(snap) {
+    clear:()=>run('readwrite',(s,m)=>{for(const item of m?.media||[])s.delete(item.ref);s.delete(slot);}),
+    async listVersions(){
+      const out=[];
+      await run('readonly',s=>{const q=s.getAll(IDBKeyRange.bound('ver:','ver;'));q.onsuccess=()=>out.push(...q.result)});
+      return out.sort((a,b)=>b.date-a.date);
+    },
+    async archive(snap){
+      const blob=await this.export(snap,false),id=uid();
+      await run('readwrite',s=>{
+        s.put(blob,'file:'+id);
+        s.put({id,name:snap.name,date:Date.now(),size:blob.size,count:snap.tracks.length},'ver:'+id);
+      });
+    },
+    async getVersion(id){
+      let blob;
+      await run('readonly',s=>{const q=s.get('file:'+id);q.onsuccess=()=>blob=q.result});
+      if(!blob)throw Error('未找到该版本，请刷新后重试');
+      return blob;
+    },
+    deleteVersion:id=>run('readwrite',s=>{s.delete('file:'+id);s.delete('ver:'+id)}),
+    async export(snap,download=true) {
       const {meta,audio}=pack(snap);
       validate(meta);
       const json=utf.encode(JSON.stringify(meta));
       const header=new DataView(new ArrayBuffer(4));header.setUint32(0,json.length,true);
       const file=new Blob([magic,header,json,...Array.from(audio.values(),pcm)],{type:'application/octet-stream'});
+      if(!download)return file;
       const a=document.createElement('a');
       const url=URL.createObjectURL(file);a.href=url;
       a.download=(snap.name||'泰拉工程').replace(/[\\/:*?"<>|]/g,'_')+'.terra';
