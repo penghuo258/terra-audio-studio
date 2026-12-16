@@ -5,13 +5,13 @@ function tip(a,b=''){let c=document.querySelector('.news-card');c.querySelector(
 function snap(){return {name,master:E.master,compressor:E.compressor,limiter:E.limiter,threshold:E.threshold,tracks:E.tracks.map(t=>({...t})),ix,demo}}
 function remember(){past.push(snap());if(past.length>16)past.shift();future=[]}
 async function save(){let k=++dirty;clearTimeout(saveTimer);try{await storeMix.save(snap());if(k===dirty)$('state').textContent='◇　已自动保存到本机'}catch{$('state').textContent='保存失败，请导出工程备份'}}
-function changed(){if(demo)$('projectId').textContent=pad(scene+1)+'　/　MIX SESSION';demo=false;dirty++;$('state').textContent='◇　正在保存…';clearTimeout(saveTimer);saveTimer=setTimeout(save,700);$('undo').disabled=!past.length;$('redo').disabled=!future.length}
+window.settleMix=async()=>{if(dirty)await save()};function changed(){if(demo)$('projectId').textContent=pad(scene+1)+'　/　MIX SESSION';demo=false;dirty++;$('state').textContent='◇　正在保存…';clearTimeout(saveTimer);saveTimer=setTimeout(save,700);$('undo').disabled=!past.length;$('redo').disabled=!future.length}
 function apply(s){name=s.name;demo=!!s.demo;ix=s.ix||0;region=null;E.master=s.master;E.limiter=!!s.limiter;E.threshold=Number.isFinite(s.threshold)?Math.max(-36,Math.min(0,s.threshold)):-16;E.compressor=s.compressor;E.tracks=s.tracks;E.rebuild();render()}
 function history(a,b){if(!a.length)return;b.push(snap());apply(a.pop());changed()}
 $('undo').onclick=()=>history(past,future);$('redo').onclick=()=>history(future,past)
 function reset(){was=false;E.pause();E.seek(0);E.tracks=[];ix=0;demo=false;E.master=1;E.threshold=-16;E.limiter=false;region=null;E.compressor=false;zoom=1;name='未命名工程'}
 function example(){
-reset();demo=true;name='潮汐信号'
+reset();demo=true;name=document.documentElement.lang==='ja'?'潮のシグナル':'潮汐信号'
 const sr=24000,B=.6
 for(let k=0;k<4;k++){
 let b=new AudioBuffer({numberOfChannels:1,length:Math.round(sr*B*32),sampleRate:sr}),a=b.getChannelData(0)
@@ -24,7 +24,7 @@ if(!k)[1,2,3,2,1,3,2,1].forEach((j,l)=>note(o+l/2,c[j]+12+(i>3&&l===5?12:0),1.2,
 if(k===1)c.forEach(n=>note(o,n,2.4,.105,1))
 if(k===2)[0,1.5,2.5,3].forEach((l,j)=>note(o+l,c[0]-12+(j===2?12:0),.58,.33,2))
 if(k===3){[0,2,2.75].forEach(l=>note(o+l,0,.4,.47,3));for(let l=0;l<8;l++)note(o+l/2,0,.18,l%4===2?.16:.05,4)}}
-let t=E.add(b,['电钢琴','弦乐铺底','低音贝斯','鼓组'][k]);t.color=['#8ad9ff','#baa6ed','#60d4bc','#f0b47c'][k];t.reverb=[.23,.29,0,0][k];t.pan=[-.12,.16,0,0][k]}
+let t=E.add(b,(document.documentElement.lang==='ja'?['エレピ','ストリングス','ベース','ドラム']:['电钢琴','弦乐铺底','低音贝斯','鼓组'])[k]);t.color=['#8ad9ff','#baa6ed','#60d4bc','#f0b47c'][k];t.reverb=[.23,.29,0,0][k];t.pan=[-.12,.16,0,0][k]}
 render()}
 function bind(el,t,key,label,fmt,done){
 function show(){el.value=t[key]??0;el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(label)label.textContent=fmt(+el.value)}
@@ -265,7 +265,7 @@ let [low,mid,hi]=Object.values(stems).map(b=>b.getChannelData(ch)),a=src.getChan
 for(let i=0;i<length;i++){if(mode==='ms'){low[i]=(a[i]+b[i])/2;mid[i]=a[i]-low[i]}else{l+=al*(a[i]-l);m+=am*(a[i]-m);low[i]=l;mid[i]=m-l;hi[i]=a[i]-m}
 if(!(i%262144)){progress((ch+i/length)/channels);await new Promise(r=>setTimeout(r,0));signal.throwIfAborted()}}}}
 signal.throwIfAborted()
-let names={vocals:'人声',drums:'鼓组',bass:'贝斯',other:'其他伴奏'}
+let names=document.documentElement.lang==='ja'?{vocals:'ボーカル',drums:'ドラム',bass:'ベース',other:'その他'}:{vocals:'人声',drums:'鼓组',bass:'贝斯',other:'其他伴奏'}
 if(!Object.values(stems).length||!Object.values(stems).every(v=>v instanceof AudioBuffer))throw Error('没有得到有效音轨')
 remember();let solo=t.solo;t.mute=true;t.solo=false;ix=E.tracks.length
 for(let [key,buffer] of Object.entries(stems))Object.assign(E.add(buffer,(names[key]||key)+' · '+t.name),{start:t.start+off,solo,volume:t.volume})
@@ -278,8 +278,8 @@ $('clock').textContent=time(p);let b=$('play');if(b.dataset.on!==String(was)){b.
 let r=$('lanes').querySelector('.head');if(r)$('needle').style.left=r.offsetWidth+($('lanes').offsetWidth-r.offsetWidth)*Math.min(1,p/span)+'px'
 function meter(el,v){el.style.width=Math.min(100,Math.sqrt(v)*100)+'%';el.style.backgroundColor=v>=.99?'#ff785e':''}
 const [L,R]=E.stereo?.()||[E.peak(),E.peak()];meter($('peak'),L);meter($('right'),R);if(bank)document.querySelectorAll('.rail i').forEach((el,i)=>el.style.height=Math.min(100,Math.sqrt(E.peak(E.tracks[i]))*100)+'%');else document.querySelectorAll('#lanes .track').forEach((r,i)=>meter(r._meter,E.peak(E.tracks[i])));requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('state').textContent.includes('正在保存'))save()})
-window.mountMixLab({E,sel,remember,render,changed,tip,esc,gain,play:()=>$('play').click()});example();frame()
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&/正在保存|保存中/.test($('state').textContent))save()})
+$('batch').onclick=()=>{was=false;E.pause();window.batchScore()};window.mountMixLab({E,sel,remember,render,changed,tip,esc,gain,play:()=>$('play').click()});example();frame()
 let initial=dirty
 storeMix.load().then(s=>{if(s&&initial===dirty){apply(s);tip('已恢复本机工程',name)}}).catch(()=>{$('state').textContent='本机存储不可用，请导出备份'})
 if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})

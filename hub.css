@@ -24,3 +24,8 @@ body.calm *{animation:none!important;transition:none!important}body.calm #consol
 #studio{isolation:isolate;background:none}#studio::before{content:'';position:fixed;z-index:-1;inset:0;background:var(--shade,linear-gradient(transparent,transparent)),linear-gradient(90deg,#04112280,transparent),linear-gradient(#07142440,transparent 25%,#06121d99),var(--img,url(0.png)) center/cover}
 #hub .big{font-family:Consolas,Arial,sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #studio footer a{color:#d5ecff}
+#transport{position:sticky;top:0;z-index:7;background:#091727}#transport #bar{position:static}
+#focusMini{display:flex;background:linear-gradient(to right,#385976 var(--pct),#102840 var(--pct));align-items:center;border-bottom:1px solid #87ceff55}#focusLabel{flex:1;min-width:0;white-space:nowrap;text-align:left;text-overflow:ellipsis;overflow:hidden;font-variant-numeric:tabular-nums}#pauseMini{color:#ffe063}#hub progress{width:100%;accent-color:#ffe063}#hub .task button{padding:7px}#hub .task.selected{background:#ffe06318}#hub .task button:first-of-type{white-space:normal}
+@media(max-width:550px){#tools{display:grid;grid-template-columns:repeat(3,1fr)}#tools button{font-size:13px}}
+#hub #addTask button{min-width:46px}#hub .task button:last-child{min-width:34px}
+#focusLabel{display:flex;justify-content:space-between;align-items:center;gap:10px}#focusLabel span{overflow:hidden;text-overflow:ellipsis}#focusLabel b{color:#ffe092}

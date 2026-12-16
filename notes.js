@@ -2,6 +2,7 @@
  const libs = {}, load = file => libs[file] ||= new Promise((ok,fail)=>{
    const s=document.createElement('script');s.src=file+'.js';s.onload=ok;s.onerror=()=>{delete libs[file];fail(Error(file))}; document.head.append(s)
  })
+ window.loadNoteLib=load;
  const draft={},clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
  let ctx
  window.openNotes = track => {
@@ -17,13 +18,13 @@
    *{box-sizing:border-box}
    main{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font:14px system-ui;color:#e8f6ff}
    nav,header{display:flex;align-items:center;gap:6px;overflow:auto;flex:none;scrollbar-width:thin}
-   strong{font:italic 20px KaiTi,serif;letter-spacing:.1em;flex:none}
+   strong{font:700 20px system-ui,sans-serif;letter-spacing:.1em;flex:none}
    span{margin-right:auto;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#94bdd4}
    button,select{border:1px solid #b6d9f44a;font:600 14px system-ui;height:42px;padding:0 12px;flex:none;background:#bddcff0c;color:inherit;cursor:pointer;touch-action:manipulation}
    button:active{background:#498abd77}button:disabled{opacity:.4;cursor:default}option{background:#102135}
    .lit{background:#cceaff;color:#0c2131}
    canvas{min-height:40px;height:0;flex:1;width:100%;touch-action:none;border:1px solid #9bbdd74d;cursor:crosshair}
-   aside{color:#bfdcee;font:italic 15px/1.5 KaiTi,serif;letter-spacing:.045em}
+   aside{color:#bfdcee;font:400 15px/1.5 system-ui,sans-serif;letter-spacing:.045em}
    output{font:12px monospace;white-space:nowrap;color:#c7e8fe;min-width:72px}
    label{display:flex;align-items:center;gap:5px;white-space:nowrap}input{width:90px;accent-color:#a5dcff}
    @media(max-width:660px){button,select{padding:0 9px;font-size:13px}nav{flex-wrap:wrap}main{gap:6px}}
@@ -193,6 +194,6 @@
    on('mix',async()=>{try{stop();await window.commitNotes(synth(notes),name+' · '+$('select').selectedOptions[0].textContent,structuredClone(notes));close()}catch{tip('写入失败，请缩短片段或导出 MIDI。')}})
    on('back',close);host.oncancel=e=>{e.preventDefault();close()};host.onkeydown=e=>e.stopPropagation()
    const observer=new ResizeObserver(()=>{y+=(H-cv.clientHeight)/2;paint()});observer.observe(cv)
-   tip(track?.buffer?'单乐器扒谱效果更好。'+help:help);host.showModal();paint();center()
+   tip(track?.buffer?'单乐器扒谱效果更好。'+help:help);window.translateRoot?.(ui);host.showModal();paint();center()
  }
 })()

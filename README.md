@@ -1,4 +1,22 @@
-# 泰拉终端 · 音频工作站 V4
+# Terra Studio · 泰拉音乐终端 V5
+
+[**打开工作站**](https://penghuo258.github.io/terra-audio-studio/) · [English guide](https://penghuo258.github.io/terra-audio-studio/start-en.html) · [日本語で始める](https://penghuo258.github.io/terra-audio-studio/?lang=ja) · [Offline downloads](https://github.com/penghuo258/terra-audio-studio/releases/latest)
+
+A touch-first browser studio for stem separation, multi-track audio-to-MIDI, mixing and WAV export. Audio stays on your device. No sign-in or API key.
+
+スマホで音源分離、自動採譜、ミックス。プロジェクトは端末内に保存されます。[日本語ガイド](https://penghuo258.github.io/terra-audio-studio/start-ja.html)
+
+| 多轨混音 · Mix | 音符编辑 · Piano roll | 专注计时 · Focus |
+|---|---|---|
+| ![Mix](docs/mix.png) | ![Notes](docs/notes.png) | ![Focus](docs/focus.png) |
+
+## 用自己的歌试试
+
+1. 导入录音或已分好的音轨。整曲先选「分轨」，用 5 秒片段试试 [SCNet](https://github.com/starrytong/SCNet) 的四轨分离。
+2. 通过 M 静音不需要的轨道，尤其是鼓和原混音。点击「多轨扒谱」运行 [Spotify Basic Pitch](https://github.com/spotify/basic-pitch-ts)，逐轨识别后导出保留起点的多轨 MIDI。单轨修改请进入「音符 / AI 扒谱」。复杂和弦、串音与打击乐可能造成误识别。
+3. 选择「任务」添加目标，点击任务并开始番茄钟。回到混音台可随时暂停或继续。浏览器被系统冻结时，提示可能延迟到再次激活页面。
+
+[反馈问题](https://github.com/penghuo258/terra-audio-studio/issues/new)时请注明手机、浏览器与重现步骤，无需上传私人录音。
 
 [打开手机工作站](https://penghuo258.github.io/terra-audio-studio/)
 

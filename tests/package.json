@@ -1,2 +1,3 @@
-{"private":true,"scripts":{"test":"node complete.cjs && node shift.cjs && node archive.cjs && node hub.cjs"},"devDependencies":{"playwright-core":"1.66.0"}}
+{"private":true,"scripts":{"test":"node complete.cjs && node shift.cjs && node archive.cjs && node hub.cjs && node focus5.cjs && node multi5.cjs"},"devDependencies":{"playwright-core":"1.66.0"}}
+
 
